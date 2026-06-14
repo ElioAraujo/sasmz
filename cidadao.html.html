@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>SAS-MZ | Reportar Sinistro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060d1a;--sf:#0f1c2e;--sf2:#162035;--sf3:#1e2d45;
+  --bor:#243450;--acc:#e63946;--blue:#2563eb;--green:#10b981;
+  --amb:#f59e0b;--txt:#eef3ff;--mut:#7a90aa;
+  --fn:'Barlow',sans-serif;--mono:'IBM Plex Mono',monospace;--dp:'Barlow Condensed',sans-serif;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:var(--fn);font-size:15px}
+.topbar{position:sticky;top:0;z-index:99;background:rgba(6,13,26,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--bor);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{background:var(--acc);color:#fff;font-family:var(--dp);font-weight:800;font-size:15px;padding:4px 10px;border-radius:6px;letter-spacing:1px}
+.brand-sub{font-size:12px;color:var(--mut)}
+.db-chip{font-size:11px;font-family:var(--mono);color:var(--mut);background:var(--sf2);border:1px solid var(--bor);padding:4px 12px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.db-dot{width:7px;height:7px;border-radius:50%;background:var(--amb);flex-shrink:0;transition:background .3s}
+.db-dot.on{background:var(--green)}.db-dot.err{background:var(--acc)}
+.pill112{background:var(--acc);color:#fff;font-family:var(--dp);font-weight:800;font-size:14px;padding:5px 14px;border-radius:6px;letter-spacing:1px}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px 64px}
+.hero{text-align:center;padding:32px 0 24px}
+.sos-ring{width:80px;height:80px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-family:var(--dp);font-weight:800;font-size:24px;color:#fff;box-shadow:0 0 0 14px rgba(230,57,70,.15),0 0 0 28px rgba(230,57,70,.06);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 14px rgba(230,57,70,.15),0 0 0 28px rgba(230,57,70,.06)}50%{box-shadow:0 0 0 20px rgba(230,57,70,.1),0 0 0 38px rgba(230,57,70,.03)}}
+.hero h1{font-family:var(--dp);font-weight:800;font-size:44px;line-height:1;margin-bottom:10px}
+.hero h1 em{color:var(--acc);font-style:normal}
+.hero p{color:var(--mut);font-size:14px;line-height:1.6}
+.steps{display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.si{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sd{width:30px;height:30px;border-radius:50%;border:1px solid var(--bor);background:var(--sf2);display:flex;align-items:center;justify-content:center;font-family:var(--dp);font-weight:700;font-size:13px;color:var(--mut);transition:all .25s}
+.si.active .sd{border-color:var(--acc);background:var(--acc);color:#fff}
+.si.done .sd{border-color:var(--green);background:var(--green);color:#fff}
+.sl-lbl{font-size:10px;font-family:var(--dp);font-weight:700;letter-spacing:.5px;color:var(--mut);text-transform:uppercase}
+.si.active .sl-lbl{color:var(--acc)}.si.done .sl-lbl{color:var(--green)}
+.s-line{width:44px;height:1px;background:var(--bor);margin-bottom:18px;transition:background .25s}
+.s-line.done{background:var(--green)}
+.panel{display:none}.panel.active{display:block}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.7px;color:var(--mut);text-transform:uppercase;margin-bottom:6px;font-family:var(--dp)}
+.field input,.field select,.field textarea{width:100%;background:var(--sf2);border:1px solid var(--bor);border-radius:8px;padding:11px 14px;color:var(--txt);font-family:var(--fn);font-size:14px;transition:border-color .15s;-webkit-appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.field select option{background:var(--sf)}
+.field textarea{height:78px;resize:vertical}
+.field-hint{font-size:11px;color:var(--mut);margin-top:5px}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:6px}
+.tb{background:var(--sf2);border:2px solid transparent;border-radius:12px;padding:14px 6px;cursor:pointer;text-align:center;transition:all .15s;color:var(--txt)}
+.tb:hover{border-color:var(--bor)}
+.tb.sel{border-color:var(--acc);background:rgba(230,57,70,.07)}
+.tb-ico{font-size:26px;display:block;margin-bottom:5px}
+.tb-lbl{font-size:11px;font-family:var(--dp);font-weight:700;letter-spacing:.4px;color:var(--mut)}
+.tb.sel .tb-lbl{color:var(--acc)}
+.prio-grid{display:grid;gap:9px}
+.pb{background:var(--sf2);border:2px solid transparent;border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .15s;text-align:left;color:var(--txt)}
+.pb:hover{border-color:var(--bor)}.pb.sel{border-color:var(--acc);background:rgba(230,57,70,.07)}
+.pb-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.pb-info strong{display:block;font-size:14px;font-weight:600;font-family:var(--dp)}
+.pb-info span{font-size:11px;color:var(--mut)}
+.map-wrap{height:190px;border-radius:10px;overflow:hidden;background:var(--sf2);border:1px solid var(--bor);margin-bottom:8px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px}
+.map-ctrl{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.gps-btn{background:var(--blue);border:none;color:#fff;padding:11px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;font-family:var(--dp);letter-spacing:.3px;transition:all .15s}
+.gps-btn:hover{background:#1d4ed8}.gps-btn.live{background:var(--acc)}
+.coord-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.coord-box{background:var(--sf2);border:1px solid var(--bor);border-radius:8px;padding:8px 12px}
+.coord-lbl{font-size:9px;font-family:var(--dp);font-weight:700;letter-spacing:.5px;color:var(--mut);text-transform:uppercase;margin-bottom:3px}
+.coord-val{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.gps-bar{display:none;align-items:center;gap:6px;font-size:11px;font-family:var(--mono);color:var(--green);margin-top:5px;padding:5px 10px;background:rgba(16,185,129,.08);border-radius:6px;border:1px solid rgba(16,185,129,.2)}
+.gps-bar.show{display:flex}
+.gps-blink{width:8px;height:8px;border-radius:50%;background:var(--green);animation:gblink 1s infinite;flex-shrink:0}
+@keyframes gblink{0%,100%{opacity:1}50%{opacity:.25}}
+.photo-zone{border:2px dashed var(--bor);border-radius:10px;padding:20px;text-align:center;cursor:pointer;position:relative;background:var(--sf2);transition:border-color .2s}
+.photo-zone:hover{border-color:var(--blue)}
+.photo-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.photo-prev{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ph-thumb{width:60px;height:60px;border-radius:8px;object-fit:cover;border:1px solid var(--bor)}
+.review-box{background:var(--sf2);border:1px solid var(--bor);border-radius:12px;padding:16px;margin-bottom:16px}
+.r-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bor);font-size:13px}
+.r-row:last-child{border-bottom:none}
+.r-lbl{font-size:10px;font-family:var(--dp);font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mut);min-width:72px;flex-shrink:0;padding-top:2px}
+.nav-btns{display:flex;gap:10px;margin-top:18px}
+.btn-back{background:var(--sf2);border:1px solid var(--bor);color:var(--mut);padding:12px 18px;border-radius:9px;cursor:pointer;font-family:var(--dp);font-weight:700;font-size:13px}
+.btn-back:hover{color:var(--txt)}
+.btn-next{flex:1;background:var(--acc);border:none;color:#fff;padding:12px;border-radius:9px;cursor:pointer;font-family:var(--dp);font-weight:800;font-size:16px;letter-spacing:.5px;transition:background .15s}
+.btn-next:hover{background:#c1121f}
+.btn-submit{width:100%;background:var(--acc);border:none;color:#fff;padding:15px;border-radius:10px;font-family:var(--dp);font-weight:800;font-size:20px;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .15s;margin-top:8px}
+.btn-submit:hover{background:#c1121f}.btn-submit:disabled{background:var(--sf3);color:var(--mut);cursor:wait}
+.success{display:none;text-align:center;padding:0 0 60px}.success.show{display:block}
+.s-ico{font-size:66px;margin-bottom:14px;animation:popIn .5s ease}
+@keyframes popIn{0%{transform:scale(0);opacity:0}65%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.s-ref{font-family:var(--mono);font-size:11px;color:var(--mut);background:var(--sf2);border:1px solid var(--bor);border-radius:6px;padding:7px 14px;display:inline-block;margin-bottom:18px}
+.teams-list{display:grid;gap:9px;margin-bottom:20px;text-align:left}
+.t-card{background:var(--sf2);border:1px solid var(--bor);border-left:3px solid var(--green);border-radius:9px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.t-eta{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--amb);font-weight:600}
+.track-box{background:var(--sf2);border:1px solid var(--bor);border-radius:12px;padding:16px;margin-bottom:16px;text-align:left}
+.track-title{font-size:11px;font-family:var(--dp);font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
+.t-step{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+.ts-d{width:10px;height:10px;border-radius:50%;background:var(--sf3);border:1px solid var(--bor);flex-shrink:0;transition:all .3s}
+.ts-d.done{background:var(--green);border-color:var(--green)}.ts-d.spin{background:var(--amb);border-color:var(--amb);animation:gblink 1s infinite}
+.btn-maps{display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.3);color:var(--blue);padding:11px;border-radius:9px;text-decoration:none;font-family:var(--dp);font-weight:700;font-size:14px;margin-bottom:10px}
+.btn-new{width:100%;background:var(--sf2);border:1px solid var(--bor);color:var(--txt);padding:12px;border-radius:9px;cursor:pointer;font-family:var(--dp);font-weight:700;font-size:14px;margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--sf);border:1px solid var(--bor);color:var(--txt);padding:10px 20px;border-radius:8px;font-size:12px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">SAS·MZ</div>
+    <span class="brand-sub">Sistema de Alerta de Sinistros — Moçambique</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="db-chip"><div class="db-dot" id="db-dot"></div><span id="db-lbl">A ligar ao Supabase...</span></div>
+    <div class="pill112">📞 112</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="sos-ring">SOS</div>
+    <h1>Reportar um<br><em>Sinistro</em></h1>
+    <p>Preencha o formulário. As equipas mais próximas serão notificadas em tempo real.</p>
+  </div>
+
+  <div id="form-main">
+    <div class="steps">
+      <div class="si active" id="si1"><div class="sd">1</div><div class="sl-lbl">Tipo</div></div>
+      <div class="s-line" id="sl1"></div>
+      <div class="si" id="si2"><div class="sd">2</div><div class="sl-lbl">Local</div></div>
+      <div class="s-line" id="sl2"></div>
+      <div class="si" id="si3"><div class="sd">3</div><div class="sl-lbl">Detalhes</div></div>
+      <div class="s-line" id="sl3"></div>
+      <div class="si" id="si4"><div class="sd">4</div><div class="sl-lbl">Enviar</div></div>
+    </div>
+
+    <div class="panel active" id="p1">
+      <div class="field" style="margin-bottom:16px">
+        <label>Que tipo de sinistro?</label>
+        <div class="type-grid">
+          <button class="tb sel" onclick="selType(this,'Incêndio','🔥')"><span class="tb-ico">🔥</span><span class="tb-lbl">Incêndio</span></button>
+          <button class="tb" onclick="selType(this,'Acidente rodoviário','🚗')"><span class="tb-ico">🚗</span><span class="tb-lbl">Acidente</span></button>
+          <button class="tb" onclick="selType(this,'Emergência médica','🚑')"><span class="tb-ico">🚑</span><span class="tb-lbl">Emerg. Médica</span></button>
+          <button class="tb" onclick="selType(this,'Crime/Assalto','🚔')"><span class="tb-ico">🚔</span><span class="tb-lbl">Crime</span></button>
+          <button class="tb" onclick="selType(this,'Inundação','🌊')"><span class="tb-ico">🌊</span><span class="tb-lbl">Inundação</span></button>
+          <button class="tb" onclick="selType(this,'Desabamento','🏚️')"><span class="tb-ico">🏚️</span><span class="tb-lbl">Desabamento</span></button>
+          <button class="tb" onclick="selType(this,'Derrame Químico','⚗️')"><span class="tb-ico">⚗️</span><span class="tb-lbl">Derrame Quím.</span></button>
+          <button class="tb" onclick="selType(this,'Afogamento','🏊')"><span class="tb-ico">🏊</span><span class="tb-lbl">Afogamento</span></button>
+          <button class="tb" onclick="selType(this,'Outro','⚠️')"><span class="tb-ico">⚠️</span><span class="tb-lbl">Outro</span></button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Gravidade</label>
+        <div class="prio-grid">
+          <button class="pb sel" onclick="selPrio(this,'Alta')"><div class="pb-dot" style="background:#ef4444"></div><div class="pb-info"><strong>Alta</strong><span>Risco de vida imediato</span></div></button>
+          <button class="pb" onclick="selPrio(this,'Média')"><div class="pb-dot" style="background:#f59e0b"></div><div class="pb-info"><strong>Média</strong><span>Situação grave mas estável</span></div></button>
+          <button class="pb" onclick="selPrio(this,'Baixa')"><div class="pb-dot" style="background:#10b981"></div><div class="pb-info"><strong>Baixa</strong><span>Sem risco imediato</span></div></button>
+        </div>
+      </div>
+      <div class="nav-btns"><button class="btn-next" onclick="goStep(2)">Continuar →</button></div>
+    </div>
+
+    <div class="panel" id="p2">
+      <div class="field">
+        <label>Localização do sinistro</label>
+        <div id="map-box" class="map-wrap">A carregar mapa...</div>
+        <div class="map-ctrl">
+          <input type="text" id="c-local" placeholder="Rua, bairro ou ponto de referência"/>
+          <button class="gps-btn" id="gps-btn" onclick="toggleGps()">📍 GPS</button>
+        </div>
+        <div class="gps-bar" id="gps-bar"><div class="gps-blink"></div><span id="gps-txt">GPS activo</span></div>
+        <div class="coord-row">
+          <div class="coord-box"><div class="coord-lbl">Latitude</div><div class="coord-val" id="c-lat-d">—</div><input type="hidden" id="c-lat"/></div>
+          <div class="coord-box"><div class="coord-lbl">Longitude</div><div class="coord-val" id="c-lng-d">—</div><input type="hidden" id="c-lng"/></div>
+        </div>
+        <p class="field-hint">Clique no mapa para marcar o local ou use o botão GPS.</p>
+      </div>
+      <div class="field">
+        <label>Província</label>
+        <select id="c-prov">
+          <option value="">Seleccione a província...</option>
+          <option>Maputo Cidade</option><option>Maputo Província</option><option>Gaza</option>
+          <option>Inhambane</option><option>Sofala</option><option>Manica</option>
+          <option>Tete</option><option>Zambézia</option><option>Nampula</option>
+          <option>Cabo Delgado</option><option>Niassa</option>
+        </select>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-back" onclick="goStep(1)">← Voltar</button>
+        <button class="btn-next" onclick="goStep(3)">Continuar →</button>
+      </div>
+    </div>
+
+    <div class="panel" id="p3">
+      <div class="field">
+        <label>Número de vítimas</label>
+        <select id="c-vit">
+          <option>Sem vítimas aparentes</option><option>1–2 pessoas</option>
+          <option>3–5 pessoas</option><option>Mais de 5 pessoas</option><option>Desconhecido</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Seu contacto (opcional)</label>
+        <input type="tel" id="c-tel" placeholder="+258 8X XXX XXXX"/>
+        <p class="field-hint">Para as equipas contactarem se necessário.</p>
+      </div>
+      <div class="field">
+        <label>Descrição (opcional)</label>
+        <textarea id="c-desc" placeholder="Descreva o que está a acontecer..."></textarea>
+      </div>
+      <div class="field">
+        <label>Fotos do sinistro (opcional)</label>
+        <div class="photo-zone">
+          <input type="file" accept="image/*,video/*" multiple onchange="addPhotos(this)"/>
+          <div style="font-size:30px;margin-bottom:6px">📎</div>
+          <p style="font-size:13px;color:var(--mut)">Toque para anexar ficheiros</p>
+          <p style="font-size:11px;color:var(--mut);margin-top:3px">JPG · PNG · MP4</p>
+        </div>
+        <div class="photo-prev" id="photo-prev"></div>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-back" onclick="goStep(2)">← Voltar</button>
+        <button class="btn-next" onclick="goStep(4)">Rever e Enviar →</button>
+      </div>
+    </div>
+
+    <div class="panel" id="p4">
+      <div class="review-box" id="review-box"></div>
+      <button class="btn-submit" id="btn-submit" onclick="submitReport()">🚨 ENVIAR ALERTA AGORA</button>
+      <div class="nav-btns" style="margin-top:10px"><button class="btn-back" onclick="goStep(3)">← Corrigir</button></div>
+    </div>
+  </div>
+
+  <div class="success" id="success">
+    <div style="padding:32px 0 20px">
+      <div class="s-ico">✅</div>
+      <h2 style="font-family:var(--dp);font-weight:800;font-size:34px;margin-bottom:8px">Alerta Enviado!</h2>
+      <p style="color:var(--mut);font-size:14px;margin-bottom:14px">Centro de despacho notificado. Mantenha-se em segurança.</p>
+      <div class="s-ref" id="s-ref"></div>
+    </div>
+    <div class="teams-list" id="s-teams"></div>
+    <div class="track-box">
+      <div class="track-title">Estado em tempo real</div>
+      <div class="t-step"><div class="ts-d done"></div><span>Alerta recebido pelo sistema</span></div>
+      <div class="t-step"><div class="ts-d done"></div><span>Centro de despacho notificado</span></div>
+      <div class="t-step"><div class="ts-d spin" id="td3"></div><span id="tl3">Equipa a ser despachada...</span></div>
+      <div class="t-step"><div class="ts-d" id="td4"></div><span id="tl4">Equipa a caminho</span></div>
+      <div class="t-step"><div class="ts-d" id="td5"></div><span>No local</span></div>
+    </div>
+    <a id="maps-link" class="btn-maps" href="#" target="_blank">🗺 Ver rota no Google Maps</a>
+    <button class="btn-new" onclick="resetForm()">+ Reportar outro sinistro</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════
+   SUPABASE CONFIG
+   Substitui pelos teus valores em supabase.com → Projecto → Settings → API
+   ═══════════════════════════════════════════════════════ */
+const SUPABASE_URL  = 'https://wzotoouuitsriymjldbs.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_eJwI0NmxMcSZ7Ccp3uyvpQ_wADZ8e6y';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+/* ─── Estado da ligação ─── */
+async function checkConn() {
+  try {
+    const { error } = await sb.from('alertas').select('id').limit(1);
+    if (error) throw error;
+    setDb(true, '☁️ Supabase ligado');
+  } catch(e) {
+    setDb(false, '⚠️ ' + (e.message || 'Supabase não configurado'));
+  }
+}
+function setDb(ok, msg) {
+  document.getElementById('db-dot').className = 'db-dot' + (ok ? ' on' : ' err');
+  document.getElementById('db-lbl').textContent = msg;
+}
+
+/* ─── INSERT ─── */
+async function dbInsert(rec) {
+  rec.created_at = new Date().toISOString();
+  rec.status = 'novo';
+  rec.simulated = false;
+  try {
+    const { data, error } = await sb.from('alertas').insert([rec]).select().single();
+    if (error) throw error;
+    setDb(true, '☁️ Alerta guardado');
+    return data;
+  } catch(e) {
+    setDb(false, '⚠️ Erro: ' + e.message);
+    return rec;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   MAPA + GPS
+   ═══════════════════════════════════════════════════════ */
+let cMap = null, cMarker = null, liveCircle = null, watchId = null, gpsOn = false;
+
+function initMap() {
+  const box = document.getElementById('map-box');
+  box.innerHTML = ''; box.style.cssText = 'height:190px;border-radius:10px;overflow:hidden;margin-bottom:8px';
+  const d = document.createElement('div'); d.style.cssText = 'width:100%;height:100%';
+  box.appendChild(d);
+  /* Começar com vista do mundo — o GPS vai centrar na posição real */
+  cMap = L.map(d).setView([0, 0], 2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OSM' }).addTo(cMap);
+  cMap.on('click', e => setLoc(e.latlng.lat, e.latlng.lng));
+  /* Arrancar GPS automaticamente ao abrir o mapa */
+  startGps();
+}
+
+function startGps() {
+  if (!navigator.geolocation) { showToast('GPS não suportado neste dispositivo.'); return; }
+  const btn = document.getElementById('gps-btn');
+  if (btn) { btn.textContent = '⏳ A localizar...'; }
+
+  /* Passo 1: getCurrentPosition com maximumAge:0 força leitura IMEDIATA do hardware,
+     ignorando qualquer cache do browser */
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      aplicarPosicao(pos, true);
+      /* Passo 2: depois da primeira leitura fresca, ligar watchPosition para actualizações contínuas */
+      watchId = navigator.geolocation.watchPosition(
+        pos2 => aplicarPosicao(pos2, false),
+        () => {},
+        { enableHighAccuracy:true, timeout:30000, maximumAge:0 }
+      );
+    },
+    err => {
+      /* Se getCurrentPosition falhar, tentar watchPosition directamente */
+      watchId = navigator.geolocation.watchPosition(
+        pos => aplicarPosicao(pos, true),
+        err2 => {
+          stopGps();
+          const msgs = {
+            1: 'Permissão negada. Active a localização nas definições do browser.',
+            2: 'GPS indisponível. Clique no mapa para marcar o local manualmente.',
+            3: 'Tempo esgotado. Verifique se o GPS está activo no dispositivo.'
+          };
+          showToast(msgs[err2.code] || 'Erro de GPS.');
+          if (cMap) cMap.setView([-25.966, 32.583], 13);
+        },
+        { enableHighAccuracy:true, timeout:30000, maximumAge:0 }
+      );
+    },
+    /* maximumAge:0 = rejeita qualquer posição em cache, mesmo que seja de 1 segundo atrás */
+    { enableHighAccuracy:true, timeout:20000, maximumAge:0 }
+  );
+}
+
+function aplicarPosicao(pos, primeiraLeitura) {
+  const lat = pos.coords.latitude;
+  const lng = pos.coords.longitude;
+  const acc = Math.round(pos.coords.accuracy);
+  const age = Math.round((Date.now() - pos.timestamp) / 1000);
+
+  setLoc(lat, lng);
+
+  if (liveCircle) liveCircle.setLatLng([lat, lng]).setRadius(acc);
+  else liveCircle = L.circle([lat, lng], { radius:acc, color:'#2563eb', fillOpacity:.08, weight:1.5 }).addTo(cMap);
+
+  const txt = document.getElementById('gps-txt');
+  const bar = document.getElementById('gps-bar');
+  const btn = document.getElementById('gps-btn');
+  /* Mostrar precisão e antiguidade da leitura — útil para diagnosticar cache */
+  if (txt) txt.textContent = 'GPS activo · ±' + acc + 'm' + (age > 2 ? ' · leitura de há ' + age + 's' : ' · leitura fresca');
+  if (bar) bar.classList.add('show');
+  if (btn) { btn.textContent = '🔴 Parar GPS'; btn.classList.add('live'); }
+  gpsOn = true;
+
+  if (primeiraLeitura) cMap.setView([lat, lng], 17);
+}
+
+function setLoc(lat, lng) {
+  const ls = lat.toFixed(6), lns = lng.toFixed(6);
+  document.getElementById('c-lat').value = ls;
+  document.getElementById('c-lng').value = lns;
+  document.getElementById('c-lat-d').textContent = ls;
+  document.getElementById('c-lng-d').textContent = lns;
+  if (cMarker) cMarker.setLatLng([lat, lng]);
+  else {
+    cMarker = L.marker([lat, lng], { draggable:true }).addTo(cMap);
+    cMarker.on('dragend', e => { const p = e.target.getLatLng(); setLoc(p.lat, p.lng); });
+  }
+  cMarker.bindPopup('📍 <b>Local do sinistro</b><br><small>' + ls + ', ' + lns + '</small>').openPopup();
+  cMap.setView([lat, lng], 15);
+  fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng + '&zoom=18', { headers:{'Accept-Language':'pt'} })
+    .then(r => r.json()).then(d => { if (d && d.display_name) document.getElementById('c-local').value = d.display_name.split(',').slice(0,3).join(',').trim(); }).catch(() => {});
+}
+
+function toggleGps() {
+  if (gpsOn) { stopGps(); return; }
+  startGps();
+}
+
+function stopGps() {
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  gpsOn = false;
+  const btn = document.getElementById('gps-btn');
+  btn.textContent = '📍 GPS'; btn.classList.remove('live');
+  document.getElementById('gps-bar').classList.remove('show');
+  if (liveCircle && cMap) { cMap.removeLayer(liveCircle); liveCircle = null; }
+}
+
+/* ═══════════════════════════════════════════════════════
+   FORM
+   ═══════════════════════════════════════════════════════ */
+let sType = 'Incêndio', sIco = '🔥', sPrio = 'Alta';
+
+function selType(btn, t, i) {
+  document.querySelectorAll('.tb').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel'); sType = t; sIco = i;
+}
+function selPrio(btn, p) {
+  document.querySelectorAll('.pb').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel'); sPrio = p;
+}
+function addPhotos(inp) {
+  Array.from(inp.files).forEach(f => {
+    if (!f.type.startsWith('image/')) return;
+    const r = new FileReader();
+    r.onload = e => { const img = document.createElement('img'); img.src = e.target.result; img.className = 'ph-thumb'; document.getElementById('photo-prev').appendChild(img); };
+    r.readAsDataURL(f);
+  });
+}
+
+function goStep(n) {
+  if (n === 3 && !document.getElementById('c-lat').value) { showToast('⚠️ Marque a localização no mapa ou use o GPS.'); return; }
+  if (n === 4) buildReview();
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('p' + n).classList.add('active');
+  for (let i = 1; i <= 4; i++) {
+    const si = document.getElementById('si' + i);
+    si.classList.remove('active','done');
+    if (i < n) si.classList.add('done');
+    else if (i === n) si.classList.add('active');
+    if (i < 4) document.getElementById('sl' + i).classList.toggle('done', i < n);
+  }
+  if (n === 2 && !cMap) initMap();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function buildReview() {
+  const lat = document.getElementById('c-lat').value, lng = document.getElementById('c-lng').value;
+  const pc = { Alta:'#ef4444', Média:'#f59e0b', Baixa:'#10b981' };
+  const rows = [
+    ['Tipo', sIco + ' ' + sType],
+    ['Prioridade', '<span style="color:' + pc[sPrio] + ';font-weight:600">' + sPrio + '</span>'],
+    ['Local', document.getElementById('c-local').value || '—'],
+    ['GPS', lat ? '<span style="font-family:var(--mono);font-size:11px;color:var(--blue)">' + lat + ', ' + lng + '</span>' : '—'],
+    ['Província', document.getElementById('c-prov').value || '—'],
+    ['Vítimas', document.getElementById('c-vit').value],
+  ];
+  const desc = document.getElementById('c-desc').value, tel = document.getElementById('c-tel').value;
+  if (desc) rows.push(['Descrição', '<span style="color:var(--mut)">' + desc + '</span>']);
+  if (tel) rows.push(['Contacto', tel]);
+  document.getElementById('review-box').innerHTML = rows.map(([l, v]) =>
+    '<div class="r-row"><span class="r-lbl">' + l + '</span><span>' + v + '</span></div>'
+  ).join('');
+}
+
+async function submitReport() {
+  stopGps();
+  const lat = document.getElementById('c-lat').value, lng = document.getElementById('c-lng').value;
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true; btn.innerHTML = '⏳ A enviar...';
+  const rec = {
+    tipo: sType, tipo_icon: sIco, prioridade: sPrio,
+    vitimas: document.getElementById('c-vit').value,
+    local: document.getElementById('c-local').value,
+    provincia: document.getElementById('c-prov').value,
+    descricao: document.getElementById('c-desc').value,
+    contacto: document.getElementById('c-tel').value,
+    lat: lat ? parseFloat(lat) : null,
+    lng: lng ? parseFloat(lng) : null
+  };
+  const saved = await dbInsert(rec);
+  btn.disabled = false; btn.innerHTML = '🚨 ENVIAR ALERTA AGORA';
+  const tms = {
+    'Incêndio':          [{ i:'🚒',n:'Bombeiros — B01',e:'5 min' }, { i:'🚔',n:'Polícia — P02',e:'7 min' }],
+    'Acidente rodoviário':[{ i:'🚑',n:'Ambulância — A04',e:'6 min' }, { i:'🚒',n:'Bombeiros — B02',e:'8 min' }],
+    'Emergência médica': [{ i:'🚑',n:'Ambulância — A02',e:'4 min' }],
+    'Crime/Assalto':     [{ i:'🚔',n:'Polícia — P02',e:'5 min' }],
+    'Inundação':         [{ i:'🚒',n:'Bombeiros — B02',e:'8 min' }, { i:'🚑',n:'Ambulância — A04',e:'6 min' }],
+    'Desabamento':       [{ i:'🚒',n:'Bombeiros — B01',e:'5 min' }, { i:'🚑',n:'Ambulância — A02',e:'4 min' }],
+    'Derrame Químico':   [{ i:'🚒',n:'Bombeiros — B01',e:'5 min' }, { i:'🚑',n:'Ambulância — A02',e:'4 min' }],
+    'Afogamento':        [{ i:'🚑',n:'Ambulância — A02',e:'4 min' }, { i:'🚒',n:'Bombeiros — B01',e:'5 min' }],
+    'Outro':             [{ i:'🚒',n:'Bombeiros — B02',e:'8 min' }, { i:'🚑',n:'Ambulância — A04',e:'6 min' }, { i:'🚔',n:'Polícia — P02',e:'7 min' }]
+  };
+  const teams = tms[sType] || tms['Outro'];
+  const ref = saved.id ? 'SAS-' + saved.id : 'SAS-' + Date.now();
+  document.getElementById('s-ref').textContent = 'Ref. ' + ref + ' · ' + new Date().toLocaleTimeString('pt-MZ');
+  document.getElementById('s-teams').innerHTML = teams.map(t =>
+    '<div class="t-card"><span style="font-size:22px">' + t.i + '</span><div><strong style="font-family:var(--dp);font-size:14px">' + t.n + '</strong><br><span style="font-size:12px;color:var(--mut)">Alerta recebido · A mobilizar</span></div><span class="t-eta">ETA ' + t.e + '</span></div>'
+  ).join('');
+  if (lat && lng) document.getElementById('maps-link').href = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng + '&travelmode=driving';
+  document.getElementById('form-main').style.display = 'none';
+  document.getElementById('success').classList.add('show');
+  setTimeout(() => { document.getElementById('td3').classList.replace('spin','done'); document.getElementById('tl3').textContent = 'Equipa despachada ✓'; document.getElementById('td4').classList.add('spin'); }, 4000);
+  setTimeout(() => { document.getElementById('td4').classList.replace('spin','done'); document.getElementById('tl4').textContent = 'Equipa a caminho ✓'; document.getElementById('td5').classList.add('spin'); }, 10000);
+}
+
+function resetForm() {
+  stopGps();
+  document.getElementById('form-main').style.display = 'block';
+  document.getElementById('success').classList.remove('show');
+  ['c-lat','c-lng','c-local','c-desc','c-tel'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('c-lat-d').textContent = '—'; document.getElementById('c-lng-d').textContent = '—';
+  document.getElementById('photo-prev').innerHTML = '';
+  if (cMarker && cMap) { cMap.removeLayer(cMarker); cMarker = null; }
+  cMap && cMap.setView([-25.966, 32.583], 13);
+  goStep(1);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+checkConn();
+</script>
+</body>
+</html>
